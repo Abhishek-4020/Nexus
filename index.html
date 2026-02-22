@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus | Digital Marketing Agency</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        space: '#020617',
+                        primary: '#3b82f6',
+                        secondary: '#8b5cf6',
+                        accent: '#06b6d4',
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                        glassBorder: 'rgba(255, 255, 255, 0.1)',
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-delayed': 'float 6s ease-in-out 3s infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0) translateZ(20px)' },
+                            '50%': { transform: 'translateY(-20px) translateZ(40px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #020617;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* 3D Depth Utilities */
+        .preserve-3d {
+            transform-style: preserve-3d;
+        }
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        /* 3D Button */
+        .btn-3d {
+            position: relative;
+            transition: all 0.2s ease;
+            transform-style: preserve-3d;
+        }
+        .btn-3d::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: inherit;
+            border-radius: inherit;
+            transform: translateZ(-10px);
+            filter: brightness(0.7);
+            transition: all 0.2s ease;
+        }
+        .btn-3d:hover {
+            transform: translateY(-2px) translateZ(10px);
+        }
+        .btn-3d:active {
+            transform: translateY(2px) translateZ(0px);
+        }
+        .btn-3d:active::before {
+            transform: translateZ(-2px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #8b5cf6; }
+
+        /* Modal 3D Animation */
+        .modal-overlay {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            perspective: 1000px;
+        }
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            transform: rotateX(20deg) scale(0.8);
+            opacity: 0;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+        }
+        .modal-overlay.active .modal-content {
+            transform: rotateX(0deg) scale(1);
+            opacity: 1;
+        }
+
+        /* Gradient Text */
+        .text-gradient {
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-image: linear-gradient(to right, #3b82f6, #8b5cf6, #06b6d4);
+        }
+
+        /* Tab Transitions */
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+        .tab-pane.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px) translateZ(10px); }
+            to { opacity: 1; transform: translateY(0) translateZ(0); }
+        }
+
+        /* Background Simulation Canvas */
+        #network-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            pointer-events: auto; /* Let it capture mouse for parallax */
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-secondary selection:text-white">
+
+    <!-- 3D Network Particle Canvas -->
+    <canvas id="network-canvas"></canvas>
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 transition-all duration-300 glass-card border-b-0 border-white/5" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20 preserve-3d">
+                <div class="flex-shrink-0 flex items-center transform hover:translate-z-10 transition-transform">
+                    <a href="#" class="text-2xl font-bold flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary to-secondary flex items-center justify-center shadow-[0_0_15px_rgba(139,92,246,0.5)]">
+                            <i class="fa-solid fa-chart-pie text-white text-sm"></i>
+                        </div>
+                        <span class="text-white tracking-wide">NEXUS<span class="text-primary">.</span></span>
+                    </a>
+                </div>
+                
+                <div class="hidden md:flex space-x-8 items-center">
+                    <a href="#services" class="text-gray-300 hover:text-white text-sm font-medium transition-colors hover:-translate-y-1 transform inline-block">Services</a>
+                    <a href="#work" class="text-gray-300 hover:text-white text-sm font-medium transition-colors hover:-translate-y-1 transform inline-block">Case Studies</a>
+                    <a href="#contact" class="btn-3d bg-gradient-to-r from-primary to-secondary text-white px-6 py-2 rounded-full text-sm font-bold shadow-[0_0_20px_rgba(59,130,246,0.4)]">
+                        Get Free Audit
+                    </a>
+                </div>
+
+                <div class="md:hidden">
+                    <button class="text-white focus:outline-none text-2xl">
+                        <i class="fa-solid fa-bars-staggered"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden perspective-1000">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            
+            <!-- Hero Text -->
+            <div class="preserve-3d js-tilt text-left" data-tilt-max="5">
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card border-primary/30 mb-6" style="transform: translateZ(20px);">
+                    <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span>
+                    <span class="text-xs font-semibold text-accent tracking-wider uppercase">Data-Driven Growth</span>
+                </div>
+                
+                <h1 class="text-5xl md:text-6xl lg:text-7xl font-extrabold leading-tight mb-6" style="transform: translateZ(40px);">
+                    Scale Your Brand in the <br>
+                    <span class="text-gradient">Digital Multiverse</span>
+                </h1>
+                
+                <p class="text-gray-400 text-lg md:text-xl mb-8 max-w-lg leading-relaxed" style="transform: translateZ(30px);">
+                    We turn algorithms into unfair advantages. Advanced SEO, hyper-targeted PPC, and conversion-obsessed design.
+                </p>
+                
+                <div class="flex flex-col sm:flex-row gap-4" style="transform: translateZ(50px);">
+                    <a href="#contact" class="btn-3d bg-white text-space text-center px-8 py-4 rounded-xl font-bold text-lg shadow-[0_0_30px_rgba(255,255,255,0.2)]">
+                        Start Scaling <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </a>
+                    <a href="#work" class="btn-3d glass-card text-white text-center px-8 py-4 rounded-xl font-bold text-lg hover:bg-white/10 transition-colors">
+                        View Our Work
+                    </a>
+                </div>
+            </div>
+
+            <!-- 3D Hero Visuals (Floating UI Cards) -->
+            <div class="relative h-[500px] hidden lg:block preserve-3d">
+                <!-- Center Core -->
+                <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-48 h-48 rounded-full bg-gradient-to-tr from-primary/20 to-secondary/20 blur-2xl animate-pulse-slow"></div>
+                
+                <!-- Floating Card 1: Stats -->
+                <div class="absolute top-10 right-10 glass-card p-6 rounded-2xl w-64 animate-float js-tilt shadow-2xl border-t-accent/30" style="transform: translateZ(60px);">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center text-green-400">
+                            <i class="fa-solid fa-arrow-trend-up"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-400">Conversion Rate</p>
+                            <p class="text-2xl font-bold text-white">+248%</p>
+                        </div>
+                    </div>
+                    <div class="w-full bg-gray-700/50 rounded-full h-2">
+                        <div class="bg-gradient-to-r from-green-400 to-accent h-2 rounded-full w-[85%]"></div>
+                    </div>
+                </div>
+
+                <!-- Floating Card 2: Revenue -->
+                <div class="absolute bottom-20 left-10 glass-card p-6 rounded-2xl w-64 animate-float-delayed js-tilt shadow-2xl border-t-secondary/30" style="transform: translateZ(80px);">
+                    <div class="flex justify-between items-center mb-4">
+                        <p class="text-sm text-gray-400">Ad Return (ROAS)</p>
+                        <i class="fa-solid fa-sack-dollar text-secondary"></i>
+                    </div>
+                    <p class="text-4xl font-extrabold text-white mb-2">9.4x</p>
+                    <p class="text-xs text-secondary font-medium">Top performing campaign</p>
+                </div>
+                
+                <!-- Floating 3D Elements -->
+                <div class="absolute top-1/2 left-1/4 transform -translate-y-1/2 -translate-z-20 text-6xl text-primary/30 blur-[2px] animate-pulse">
+                    <i class="fa-solid fa-hashtag"></i>
+                </div>
+                <div class="absolute bottom-1/4 right-1/4 transform -translate-z-40 text-7xl text-accent/20 blur-[3px]">
+                    <i class="fa-solid fa-bullseye"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Fade -->
+        <div class="absolute bottom-0 w-full h-32 bg-gradient-to-t from-space to-transparent"></div>
+    </section>
+
+    <!-- Services Section (3D Grid) -->
+    <section id="services" class="py-24 relative perspective-1000">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16 preserve-3d js-tilt" data-tilt-max="2">
+                <h2 class="text-sm font-bold text-accent tracking-widest uppercase mb-2" style="transform: translateZ(20px);">Our Arsenal</h2>
+                <h3 class="text-4xl md:text-5xl font-bold text-white mb-4" style="transform: translateZ(40px);">Dominance by Design</h3>
+                <p class="text-gray-400 max-w-2xl mx-auto" style="transform: translateZ(30px);">Full-funnel digital marketing strategies engineered to dominate your market share.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Service 1 -->
+                <div class="glass-card p-8 rounded-3xl js-tilt group hover:border-primary/50 transition-colors preserve-3d cursor-default">
+                    <div class="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center text-primary text-2xl mb-6 shadow-lg group-hover:scale-110 transition-transform" style="transform: translateZ(40px);">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                    </div>
+                    <h4 class="text-2xl font-bold text-white mb-3" style="transform: translateZ(30px);">Search Supremacy (SEO)</h4>
+                    <p class="text-gray-400 mb-6" style="transform: translateZ(20px);">Technical SEO, high-authority link building, and intent-driven content that puts you at #1.</p>
+                    <a href="#" class="text-primary font-medium flex items-center gap-2 group-hover:gap-4 transition-all" style="transform: translateZ(30px);">
+                        Learn More <i class="fa-solid fa-arrow-right text-sm"></i>
+                    </a>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="glass-card p-8 rounded-3xl js-tilt group hover:border-secondary/50 transition-colors preserve-3d cursor-default">
+                    <div class="w-14 h-14 rounded-2xl bg-secondary/10 flex items-center justify-center text-secondary text-2xl mb-6 shadow-lg group-hover:scale-110 transition-transform" style="transform: translateZ(40px);">
+                        <i class="fa-solid fa-mouse-pointer"></i>
+                    </div>
+                    <h4 class="text-2xl font-bold text-white mb-3" style="transform: translateZ(30px);">Precision Paid Ads</h4>
+                    <p class="text-gray-400 mb-6" style="transform: translateZ(20px);">AI-optimized campaigns across Google, Meta, and TikTok designed for maximum ROAS.</p>
+                    <a href="#" class="text-secondary font-medium flex items-center gap-2 group-hover:gap-4 transition-all" style="transform: translateZ(30px);">
+                        Learn More <i class="fa-solid fa-arrow-right text-sm"></i>
+                    </a>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="glass-card p-8 rounded-3xl js-tilt group hover:border-accent/50 transition-colors preserve-3d cursor-default">
+                    <div class="w-14 h-14 rounded-2xl bg-accent/10 flex items-center justify-center text-accent text-2xl mb-6 shadow-lg group-hover:scale-110 transition-transform" style="transform: translateZ(40px);">
+                        <i class="fa-solid fa-users-viewfinder"></i>
+                    </div>
+                    <h4 class="text-2xl font-bold text-white mb-3" style="transform: translateZ(30px);">Social Conversion</h4>
+                    <p class="text-gray-400 mb-6" style="transform: translateZ(20px);">Scroll-stopping creative and community management that turns followers into rabid buyers.</p>
+                    <a href="#" class="text-accent font-medium flex items-center gap-2 group-hover:gap-4 transition-all" style="transform: translateZ(30px);">
+                        Learn More <i class="fa-solid fa-arrow-right text-sm"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Case Studies Section (Pop-up Triggers) -->
+    <section id="work" class="py-24 relative bg-white/5 border-y border-white/5 perspective-1000">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12">
+                <div class="preserve-3d js-tilt" data-tilt-max="2">
+                    <h2 class="text-sm font-bold text-secondary tracking-widest uppercase mb-2" style="transform: translateZ(20px);">Case Studies</h2>
+                    <h3 class="text-4xl md:text-5xl font-bold text-white" style="transform: translateZ(40px);">Proof is in the Data</h3>
+                </div>
+                <button class="mt-6 md:mt-0 text-white font-medium hover:text-secondary transition-colors border-b border-secondary pb-1">
+                    View All Work
+                </button>
+            </div>
+
+            <!-- Case Studies Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Case Study 1 -->
+                <div class="group relative rounded-3xl overflow-hidden cursor-pointer js-tilt preserve-3d" onclick="openModal('case1')" style="transform-style: preserve-3d;">
+                    <!-- Background Image with Overlay -->
+                    <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80')] bg-cover bg-center transition-transform duration-700 group-hover:scale-110"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-space via-space/80 to-transparent opacity-90"></div>
+                    
+                    <!-- Content -->
+                    <div class="relative p-10 h-full min-h-[400px] flex flex-col justify-end">
+                        <div class="absolute top-8 right-8 bg-primary/20 backdrop-blur-md border border-primary/30 text-primary px-4 py-1 rounded-full text-sm font-bold" style="transform: translateZ(40px);">
+                            E-Commerce
+                        </div>
+                        <h4 class="text-3xl font-bold text-white mb-2" style="transform: translateZ(50px);">TechNova Wearables</h4>
+                        <p class="text-gray-300 mb-6 max-w-md" style="transform: translateZ(30px);">Scaling a smart-wearable brand from $50k to $500k MRR using TikTok Ads & CRO.</p>
+                        
+                        <div class="grid grid-cols-2 gap-4 border-t border-white/10 pt-6" style="transform: translateZ(40px);">
+                            <div>
+                                <p class="text-primary font-extrabold text-2xl">10x</p>
+                                <p class="text-xs text-gray-400 uppercase tracking-wide">Revenue Growth</p>
+                            </div>
+                            <div>
+                                <p class="text-primary font-extrabold text-2xl">-45%</p>
+                                <p class="text-xs text-gray-400 uppercase tracking-wide">CAC Reduction</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Hover Reveal Button -->
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-space/40 backdrop-blur-sm z-20" style="transform: translateZ(60px);">
+                            <span class="btn-3d bg-white text-space px-8 py-3 rounded-full font-bold shadow-2xl flex items-center gap-2">
+                                Read Full Study <i class="fa-solid fa-expand"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 2 -->
+                <div class="group relative rounded-3xl overflow-hidden cursor-pointer js-tilt preserve-3d" onclick="openModal('case2')" style="transform-style: preserve-3d;">
+                    <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1460925895917-afdab827c52f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80')] bg-cover bg-center transition-transform duration-700 group-hover:scale-110"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-space via-space/80 to-transparent opacity-90"></div>
+                    
+                    <div class="relative p-10 h-full min-h-[400px] flex flex-col justify-end">
+                        <div class="absolute top-8 right-8 bg-secondary/20 backdrop-blur-md border border-secondary/30 text-secondary px-4 py-1 rounded-full text-sm font-bold" style="transform: translateZ(40px);">
+                            SaaS B2B
+                        </div>
+                        <h4 class="text-3xl font-bold text-white mb-2" style="transform: translateZ(50px);">CloudSync Pro</h4>
+                        <p class="text-gray-300 mb-6 max-w-md" style="transform: translateZ(30px);">Dominating enterprise search intent to generate high-ticket inbound pipeline.</p>
+                        
+                        <div class="grid grid-cols-2 gap-4 border-t border-white/10 pt-6" style="transform: translateZ(40px);">
+                            <div>
+                                <p class="text-secondary font-extrabold text-2xl">+312%</p>
+                                <p class="text-xs text-gray-400 uppercase tracking-wide">Organic Traffic</p>
+                            </div>
+                            <div>
+                                <p class="text-secondary font-extrabold text-2xl">$2.4M</p>
+                                <p class="text-xs text-gray-400 uppercase tracking-wide">Pipeline Gen</p>
+                            </div>
+                        </div>
+                        
+                        <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 bg-space/40 backdrop-blur-sm z-20" style="transform: translateZ(60px);">
+                            <span class="btn-3d bg-white text-space px-8 py-3 rounded-full font-bold shadow-2xl flex items-center gap-2">
+                                Read Full Study <i class="fa-solid fa-expand"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 3D Interactive Modal (Pop-up Tabs) -->
+    <div id="case-modal" class="fixed inset-0 z-[100] modal-overlay flex items-center justify-center p-4 sm:p-6">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 bg-space/80 backdrop-blur-md" onclick="closeModal()"></div>
+        
+        <!-- Modal Content Container (3D transform applied here) -->
+        <div class="modal-content relative w-full max-w-4xl bg-[#0f172a] border border-white/10 rounded-3xl shadow-[0_30px_60px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col max-h-[90vh]">
+            
+            <!-- Modal Header -->
+            <div class="flex justify-between items-center p-6 border-b border-white/10 bg-white/5">
+                <h3 id="modal-title" class="text-2xl font-bold text-white">TechNova Wearables Growth</h3>
+                <button onclick="closeModal()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body with Tabs -->
+            <div class="flex flex-col md:flex-row flex-grow overflow-hidden">
+                <!-- Sidebar Tabs -->
+                <div class="w-full md:w-64 bg-space/50 p-6 border-r border-white/10 flex md:flex-col gap-2 overflow-x-auto md:overflow-visible flex-shrink-0">
+                    <button class="tab-btn active w-full text-left px-4 py-3 rounded-xl font-medium text-white bg-primary/20 border border-primary/30 transition-all flex-shrink-0 md:flex-shrink" onclick="switchTab('overview')">
+                        <i class="fa-solid fa-list-ul w-6 text-primary"></i> 1. The Challenge
+                    </button>
+                    <button class="tab-btn w-full text-left px-4 py-3 rounded-xl font-medium text-gray-400 hover:bg-white/5 hover:text-white transition-all flex-shrink-0 md:flex-shrink" onclick="switchTab('strategy')">
+                        <i class="fa-solid fa-chess-knight w-6 text-secondary"></i> 2. Our Strategy
+                    </button>
+                    <button class="tab-btn w-full text-left px-4 py-3 rounded-xl font-medium text-gray-400 hover:bg-white/5 hover:text-white transition-all flex-shrink-0 md:flex-shrink" onclick="switchTab('results')">
+                        <i class="fa-solid fa-chart-line w-6 text-accent"></i> 3. The Results
+                    </button>
+                </div>
+
+                <!-- Tab Content Areas -->
+                <div class="p-6 md:p-10 flex-grow overflow-y-auto preserve-3d">
+                    
+                    <!-- Overview Tab -->
+                    <div id="tab-overview" class="tab-pane active">
+                        <span class="inline-block px-3 py-1 bg-red-500/20 text-red-400 text-xs font-bold uppercase rounded-full mb-4">The Bleeding Edge</span>
+                        <h4 class="text-3xl font-bold text-white mb-4">High CAC & Stagnant Growth</h4>
+                        <p class="text-gray-300 leading-relaxed mb-6">TechNova had a brilliant product, but their Meta ads were burning cash. Customer Acquisition Cost (CAC) was hovering around $85 for a $120 product, leaving zero room for scale. They needed a complete funnel tear-down and a new acquisition channel.</p>
+                        <div class="glass-card p-6 rounded-xl border-l-4 border-l-primary">
+                            <p class="text-white font-medium italic">"We were essentially buying revenue at zero margin. We needed a breakthrough or we had to shut down the ad accounts."</p>
+                            <p class="text-sm text-gray-400 mt-2">— Sarah J., CEO of TechNova</p>
+                        </div>
+                    </div>
+
+                    <!-- Strategy Tab -->
+                    <div id="tab-strategy" class="tab-pane">
+                        <span class="inline-block px-3 py-1 bg-secondary/20 text-secondary text-xs font-bold uppercase rounded-full mb-4">The Pivot</span>
+                        <h4 class="text-3xl font-bold text-white mb-4">Omnichannel & UGC Domination</h4>
+                        <ul class="space-y-6">
+                            <li class="flex gap-4 items-start">
+                                <div class="w-10 h-10 rounded-full bg-secondary/20 flex items-center justify-center text-secondary flex-shrink-0 mt-1">
+                                    <i class="fa-solid fa-1"></i>
+                                </div>
+                                <div>
+                                    <h5 class="text-xl font-bold text-white">TikTok UGC Shift</h5>
+                                    <p class="text-gray-400 mt-1">Moved 60% of budget from Meta to TikTok. Partnered with 50+ micro-influencers to generate native, unpolished review videos.</p>
+                                </div>
+                            </li>
+                            <li class="flex gap-4 items-start">
+                                <div class="w-10 h-10 rounded-full bg-secondary/20 flex items-center justify-center text-secondary flex-shrink-0 mt-1">
+                                    <i class="fa-solid fa-2"></i>
+                                </div>
+                                <div>
+                                    <h5 class="text-xl font-bold text-white">CRO Tear-down</h5>
+                                    <p class="text-gray-400 mt-1">Redesigned the landing page using behavioral psychology, adding sticky add-to-cart buttons and social proof popups, increasing CVR by 2.1%.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Results Tab -->
+                    <div id="tab-results" class="tab-pane">
+                        <span class="inline-block px-3 py-1 bg-accent/20 text-accent text-xs font-bold uppercase rounded-full mb-4">The Impact</span>
+                        <h4 class="text-3xl font-bold text-white mb-6">Record-Breaking Q4</h4>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                            <div class="bg-white/5 border border-white/10 p-4 rounded-xl text-center">
+                                <i class="fa-solid fa-arrow-down text-green-400 text-2xl mb-2"></i>
+                                <p class="text-3xl font-bold text-white">$38</p>
+                                <p class="text-xs text-gray-400 uppercase">New Blended CAC</p>
+                            </div>
+                            <div class="bg-white/5 border border-white/10 p-4 rounded-xl text-center">
+                                <i class="fa-solid fa-arrow-up text-accent text-2xl mb-2"></i>
+                                <p class="text-3xl font-bold text-white">10x</p>
+                                <p class="text-xs text-gray-400 uppercase">Revenue Multiplier</p>
+                            </div>
+                            <div class="bg-white/5 border border-white/10 p-4 rounded-xl text-center">
+                                <i class="fa-solid fa-cart-shopping text-primary text-2xl mb-2"></i>
+                                <p class="text-3xl font-bold text-white">4.8%</p>
+                                <p class="text-xs text-gray-400 uppercase">Store CVR</p>
+                            </div>
+                        </div>
+                        <a href="#contact" class="btn-3d w-full block text-center bg-gradient-to-r from-primary to-accent text-white py-4 rounded-xl font-bold" onclick="closeModal()">
+                            I Want These Results
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lead Capture / Contact Section -->
+    <section id="contact" class="py-24 relative overflow-hidden perspective-1000">
+        <!-- Background Glow -->
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-primary/10 blur-[100px] rounded-full pointer-events-none"></div>
+
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            
+            <!-- 3D Form Card -->
+            <div class="glass-card rounded-[2rem] p-8 md:p-12 js-tilt preserve-3d border border-white/20 shadow-[0_20px_50px_rgba(0,0,0,0.5)]" data-tilt-max="3">
+                
+                <div class="text-center mb-10" style="transform: translateZ(30px);">
+                    <h2 class="text-4xl md:text-5xl font-extrabold text-white mb-4">Claim Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">Free Audit</span></h2>
+                    <p class="text-gray-400">Stop guessing. Let our experts analyze your current strategy and show you exactly where you're leaving money on the table.</p>
+                </div>
+
+                <form id="leadForm" class="space-y-6 preserve-3d" style="transform: translateZ(40px);">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Custom Input Wrap -->
+                        <div class="relative group">
+                            <input type="text" id="name" required class="w-full bg-space/50 border border-white/10 rounded-xl px-5 py-4 text-white placeholder-transparent focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary peer transition-all shadow-inner" placeholder="Name">
+                            <label for="name" class="absolute left-5 top-4 text-gray-500 text-sm transition-all peer-placeholder-shown:text-base peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-primary bg-space px-1 rounded">Full Name</label>
+                        </div>
+                        <div class="relative group">
+                            <input type="email" id="email" required class="w-full bg-space/50 border border-white/10 rounded-xl px-5 py-4 text-white placeholder-transparent focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary peer transition-all shadow-inner" placeholder="Email">
+                            <label for="email" class="absolute left-5 top-4 text-gray-500 text-sm transition-all peer-placeholder-shown:text-base peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-primary bg-space px-1 rounded">Work Email</label>
+                        </div>
+                    </div>
+                    
+                    <div class="relative group">
+                        <input type="url" id="website" required class="w-full bg-space/50 border border-white/10 rounded-xl px-5 py-4 text-white placeholder-transparent focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary peer transition-all shadow-inner" placeholder="Website">
+                        <label for="website" class="absolute left-5 top-4 text-gray-500 text-sm transition-all peer-placeholder-shown:text-base peer-placeholder-shown:top-4 peer-placeholder-shown:text-gray-400 peer-focus:-top-2.5 peer-focus:text-xs peer-focus:text-primary bg-space px-1 rounded">Company Website URL</label>
+                    </div>
+
+                    <div class="relative group">
+                        <select id="budget" class="w-full bg-space/50 border border-white/10 rounded-xl px-5 py-4 text-white appearance-none focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary cursor-pointer shadow-inner">
+                            <option value="" disabled selected class="text-gray-500">Monthly Marketing Budget</option>
+                            <option value="under5k">Under $5,000</option>
+                            <option value="5k-20k">$5,000 - $20,000</option>
+                            <option value="20k-50k">$20,000 - $50,000</option>
+                            <option value="50k+">$50,000+</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down absolute right-5 top-5 text-gray-400 pointer-events-none"></i>
+                    </div>
+
+                    <button type="submit" class="btn-3d w-full bg-gradient-to-r from-primary via-secondary to-accent p-[2px] rounded-xl overflow-hidden group/btn mt-4">
+                        <div class="bg-space/80 backdrop-blur-sm group-hover/btn:bg-transparent transition-colors duration-300 w-full rounded-[10px] py-4 flex items-center justify-center gap-2">
+                            <span class="font-bold text-white text-lg tracking-wide">Analyze My Business</span>
+                            <i class="fa-solid fa-rocket text-white"></i>
+                        </div>
+                    </button>
+                </form>
+
+                <!-- Success State (Hidden by default) -->
+                <div id="formSuccess" class="hidden absolute inset-0 glass-card z-20 rounded-[2rem] flex flex-col items-center justify-center text-center p-8 preserve-3d">
+                    <div class="w-20 h-20 bg-green-500/20 rounded-full flex items-center justify-center text-green-400 text-4xl mb-4" style="transform: translateZ(50px);">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold text-white mb-2" style="transform: translateZ(40px);">Audit Requested!</h3>
+                    <p class="text-gray-300" style="transform: translateZ(30px);">Our analysts are reviewing your data. We'll be in touch within 24 hours.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-black py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-6 md:mb-0">
+                <a href="#" class="text-2xl font-bold flex items-center gap-2">
+                    <div class="w-6 h-6 rounded-md bg-gradient-to-tr from-primary to-secondary flex items-center justify-center">
+                        <i class="fa-solid fa-chart-pie text-white text-[10px]"></i>
+                    </div>
+                    <span class="text-white tracking-wide text-xl">NEXUS<span class="text-primary">.</span></span>
+                </a>
+                <p class="text-gray-500 text-sm mt-2">© 2026 Nexus Digital. All rights reserved.</p>
+            </div>
+            <div class="flex gap-6">
+                <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:text-white hover:bg-primary/20 hover:-translate-y-1 transition-all">
+                    <i class="fa-brands fa-linkedin-in"></i>
+                </a>
+                <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:text-white hover:bg-primary/20 hover:-translate-y-1 transition-all">
+                    <i class="fa-brands fa-twitter"></i>
+                </a>
+                <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:text-white hover:bg-primary/20 hover:-translate-y-1 transition-all">
+                    <i class="fa-brands fa-instagram"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            /* --- 1. 3D Tilt Effect Physics --- */
+            const tiltElements = document.querySelectorAll('.js-tilt');
+            
+            tiltElements.forEach(el => {
+                let maxTilt = el.getAttribute('data-tilt-max') || 10;
+                
+                el.addEventListener('mousemove', function(e) {
+                    const rect = this.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const rotateX = ((y - centerY) / centerY) * -maxTilt;
+                    const rotateY = ((x - centerX) / centerX) * maxTilt;
+                    
+                    this.style.transition = 'transform 0.1s ease-out';
+                    this.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                });
+                
+                el.addEventListener('mouseleave', function() {
+                    this.style.transition = 'transform 0.5s cubic-bezier(0.25, 1, 0.5, 1)';
+                    this.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+                });
+            });
+
+            /* --- 2. 3D Particle Network Canvas Simulation --- */
+            const canvas = document.getElementById('network-canvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            let mouse = { x: null, y: null };
+            let width, height;
+
+            function initCanvas() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', initCanvas);
+            initCanvas();
+
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = e.x;
+                mouse.y = e.y;
+            });
+
+            class Node {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.z = Math.random() * 2; // fake depth
+                    this.vx = (Math.random() - 0.5) * 0.5;
+                    this.vy = (Math.random() - 0.5) * 0.5;
+                    this.radius = Math.random() * 2 + 1;
+                }
+                update() {
+                    // Move
+                    this.x += this.vx;
+                    this.y += this.vy;
+
+                    // Parallax based on mouse (simulate 3D camera move)
+                    if (mouse.x != null) {
+                        let dx = (mouse.x - width/2) * 0.0005 * this.z;
+                        let dy = (mouse.y - height/2) * 0.0005 * this.z;
+                        this.x -= dx;
+                        this.y -= dy;
+                    }
+
+                    // Wrap edges
+                    if (this.x < 0) this.x = width;
+                    if (this.x > width) this.x = 0;
+                    if (this.y < 0) this.y = height;
+                    if (this.y > height) this.y = 0;
+                }
+                draw() {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(59, 130, 246, ${0.3 + (this.z * 0.2)})`; // Primary color
+                    ctx.fill();
+                }
+            }
+
+            // Create nodes
+            const nodeCount = window.innerWidth < 768 ? 40 : 100;
+            for (let i = 0; i < nodeCount; i++) {
+                particles.push(new Node());
+            }
+
+            function animateCanvas() {
+                ctx.clearRect(0, 0, width, height);
+                
+                // Update & Draw nodes
+                for (let i = 0; i < particles.length; i++) {
+                    particles[i].update();
+                    particles[i].draw();
+                    
+                    // Draw connections (Network lines)
+                    for (let j = i; j < particles.length; j++) {
+                        let dx = particles[i].x - particles[j].x;
+                        let dy = particles[i].y - particles[j].y;
+                        let distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        // Line length max
+                        if (distance < 150) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(139, 92, 246, ${0.15 * (1 - distance/150)})`; // Secondary color line
+                            ctx.lineWidth = 1;
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                requestAnimationFrame(animateCanvas);
+            }
+            animateCanvas();
+
+            /* --- 3. Navbar Glass Effect on Scroll --- */
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('bg-[#020617]/80');
+                    navbar.classList.replace('border-white/5', 'border-white/10');
+                } else {
+                    navbar.classList.remove('bg-[#020617]/80');
+                    navbar.classList.replace('border-white/10', 'border-white/5');
+                }
+            });
+
+            /* --- 4. Form Submission Simulation --- */
+            const leadForm = document.getElementById('leadForm');
+            const formSuccess = document.getElementById('formSuccess');
+
+            leadForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const btnText = leadForm.querySelector('span');
+                const btnIcon = leadForm.querySelector('i');
+                
+                btnText.textContent = "Processing...";
+                btnIcon.className = "fa-solid fa-circle-notch fa-spin text-white";
+                
+                // Simulate API Call
+                setTimeout(() => {
+                    formSuccess.classList.remove('hidden');
+                    // Reset form silently behind the success message
+                    setTimeout(() => {
+                        leadForm.reset();
+                        btnText.textContent = "Analyze My Business";
+                        btnIcon.className = "fa-solid fa-rocket text-white";
+                    }, 500);
+                    
+                    // Hide success message after 4s
+                    setTimeout(() => {
+                        formSuccess.classList.add('hidden');
+                    }, 4000);
+                }, 1500);
+            });
+        });
+
+        /* --- 5. Pop-up Modal & Tab Logic (Global Scope for onclick) --- */
+        const modal = document.getElementById('case-modal');
+        
+        // Mock Data for Case Studies
+        const caseData = {
+            case1: { title: "TechNova Wearables Growth" },
+            case2: { title: "CloudSync Pro Pipeline Gen" }
+        };
+
+        window.openModal = function(caseId) {
+            document.getElementById('modal-title').innerText = caseData[caseId].title;
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+            
+            // Reset to first tab
+            window.switchTab('overview');
+        }
+
+        window.closeModal = function() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        window.switchTab = function(tabId) {
+            // Update Buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-primary/20', 'border-primary/30', 'text-white');
+                btn.classList.add('text-gray-400', 'border-transparent');
+            });
+            
+            const activeBtn = event.currentTarget || document.querySelector('.tab-btn');
+            activeBtn.classList.add('active', 'bg-primary/20', 'border-primary/30', 'text-white');
+            activeBtn.classList.remove('text-gray-400', 'border-transparent');
+
+            // Update Content Panes
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.remove('active');
+            });
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+        
+        // Close modal on escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
